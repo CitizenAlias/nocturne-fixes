@@ -74,6 +74,8 @@ The installer asks for disc 2 partway through. Afterwards
 | `tools/bench.py` | A/B benchmark: boot screens + Customize Keys open/close |
 | `tools/pausebench.py` | in-game pause menu open/close and pause → Options |
 | `tools/rebind.py` | time one key rebind in Customize Keys |
+| `tools/restest.sh` | set a resolution in `nocturne.ini`, start Volume 1 and print the display modes D7VK was asked for and the back buffer size |
+| `tools/menures.sh` | pick a resolution in Graphic Options like a player (N presses of Resolution), start Volume 1 and report the saved INI and the modes set |
 | `tools/verify_patch.py` | check the patcher's embedded bytes against `src/*.S`, its relocations, and (given the original exe) the original bytes and final SHA1 |
 | `tools/ghidra/import.sh` | one-time Ghidra import + auto-analysis into `bottle/ghidra` |
 | `tools/ghidra/run.sh` | headless queries: `dec:<addr>`, `callers:<addr>`, `syms:<regex>` |
