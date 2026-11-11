@@ -74,7 +74,7 @@ The installer asks for disc 2 partway through. Afterwards
 | `tools/bench.py` | A/B benchmark: boot screens + Customize Keys open/close |
 | `tools/pausebench.py` | in-game pause menu open/close and pause → Options |
 | `tools/rebind.py` | time one key rebind in Customize Keys |
-| `tools/verify_patch.py` | check the patcher's embedded bytes match `src/timer_fix.S` and that its relocations hit absolute operands |
+| `tools/verify_patch.py` | check the patcher's embedded bytes against `src/*.S`, its relocations, and (given the original exe) the original bytes and final SHA1 |
 | `tools/ghidra/import.sh` | one-time Ghidra import + auto-analysis into `bottle/ghidra` |
 | `tools/ghidra/run.sh` | headless queries: `dec:<addr>`, `callers:<addr>`, `syms:<regex>` |
 
@@ -84,11 +84,33 @@ as `[JIT] tid N` at their virtual address.
 
 ## Building the patch
 
-The patch code is `src/timer_fix.S`. After editing it, reassemble and update
-the hex in `src/patch_nocturne.py` (and the relocation list and
-`PATCHED_SHA1` if needed), then run `tools/verify_patch.py`:
+The patch code is in `src/timer_fix.S` (timer routine) and
+`src/first_run_3d.S` (sections `.part1` and `.part2`). After editing either,
+reassemble and update the hex in `src/patch_nocturne.py` (`TIMER_CODE`,
+`FIRST_RUN_PART1`, `FIRST_RUN_PART2`, and `NEW_RELOC_VAS` if absolute operands
+move), then run `tools/verify_patch.py` with the original exe. It checks the
+embedded bytes against the sources, the relocations, the original bytes of
+every byte patch, and prints the patched SHA1 to put in `PATCHED_SHA1`:
 
 ```
 i686-w64-mingw32-as --32 -o /tmp/t.o src/timer_fix.S
 i686-w64-mingw32-objcopy -O binary -j .text /tmp/t.o /tmp/t.bin && xxd -p /tmp/t.bin
+i686-w64-mingw32-as --32 -o /tmp/f.o src/first_run_3d.S
+i686-w64-mingw32-objcopy -O binary -j .part2 /tmp/f.o /tmp/f.bin && xxd -p /tmp/f.bin
+tools/verify_patch.py bottle/extract/Program_Executable_Files/nocturne.exe
 ```
+
+When `PATCHED_SHA1` changes, add the previous released hash to
+`OLDER_PATCHED_SHA1` so existing installs get upgraded.
+
+## Testing notes
+
+* The installer's default `nocturne.ini` (with `firstTimeFlag=1`) is in
+  `_USER1.CAB`: `unshield -d <dir> x bottle/disc1/_USER1.CAB`. Copying it to
+  `SYSTEM\nocturne.ini` reproduces a fresh install. Without any
+  `nocturne.ini` the game stops with "Please copy Nocturne to your hard
+  drive".
+* `NOC_ENV='D7VK_LOG_LEVEL=debug DXVK_LOG_PATH=none' tools/brun.sh` logs every
+  `SetDisplayMode` call and the D3D back buffer size to stdout.
+* Right after `tools/bwine.sh wineserver -k`, the next launch sometimes exits
+  immediately (D7VK loads and unloads, no window). Launching again works.

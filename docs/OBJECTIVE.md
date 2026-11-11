@@ -15,6 +15,11 @@ Clicking "Start" on the main menu can also take a few seconds to load the Volume
 I have not played far into the game (just about 5 minutes into Volume 1), but opening the pause menu is also slow/unresponsive (10 to 30 seconds) to load. Entering Options in the pause menu is also slow (10 to 30 seconds). Within Options, same behavior as the main menu's options, fine until "Customize Keys".
 
 ## Scope
+
+**Update (2026-11-11):** scope widened to general fixes for the game on modern
+systems. Besides the menus, the patch now also fixes the bogus "0.0MB of
+system RAM" warning and the resolution being stuck at 640x480 (see
+`docs/ANALYSIS.md`). The original scope notes follow.
 The final deliverable should be a binary patch applied to the original `nocturne.exe`. The script/program should make a backup of the original executable called `nocturne.exe.bak` so the user can revert if they want.
 
 This project's scope is limited to address JUST the "slow and unresponsive menus" as everything with the games seems to be running OK otherwise within [Bottles](https://usebottles.com/) (Bottle configuration below).
