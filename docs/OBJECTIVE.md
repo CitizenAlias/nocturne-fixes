@@ -203,6 +203,10 @@ This project is setup in a dedicated Fedora 45 VM which you have free reign over
 
 This project is yours otherwise. Create branches, commits, etc. as you see fit. You have an SSH key to push changes up to GitHub as well.
 
+## Copyright Limits
+
+We want to keep this as legal as possible, so no game files or large chunks of decompiled code in the repo. Disassembly notes, addresses and small byte patterns can go in `docs/` and on GitHub.
+
 ## References
 - [Nocturne | PCGamingWiki](https://www.pcgamingwiki.com/wiki/Nocturne)
 - [NearlyTRex/NocturneDecomp: Nocturne Engine Decompilation - Covering Nocturne and its sibling Blair Witch games](https://github.com/NearlyTRex/NocturneDecomp)
