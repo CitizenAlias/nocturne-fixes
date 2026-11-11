@@ -14,17 +14,8 @@ Clicking "Start" on the main menu can also take a few seconds to load the Volume
 
 I have not played far into the game (just about 5 minutes into Volume 1), but opening the pause menu is also slow/unresponsive (10 to 30 seconds) to load. Entering Options in the pause menu is also slow (10 to 30 seconds). Within Options, same behavior as the main menu's options, fine until "Customize Keys".
 
-## Organization
-
-This project should be roughly organized as below, but can be adjusted as you see fit.
-
-- `bottle/`: directory for installing a Bottle for testing (ignored by `.gitignore` to prevent distributing copyrighted materials)
-- `docs/`: documentation on both the project's source code and tools as well as the game's behavior needed to achieve the fix
-- `images/`: disc images in bin/cue format (again, ignored by `.gitignore` to prevent distributing copyrighted materials)
-- `src/`: source code for the actual patch
-- `tools/`: tools to help with development
-
 ## Scope
+The final deliverable should be a binary patch applied to the original `nocturne.exe`. The script/program should make a backup of the original executable called `nocturne.exe.bak` so the user can revert if they want.
 
 This project's scope is limited to address JUST the "slow and unresponsive menus" as everything with the games seems to be running OK otherwise within [Bottles](https://usebottles.com/) (Bottle configuration below).
 
@@ -194,6 +185,18 @@ d949eb41bef179613b628dedc51b519dbb80d28d *Nocturne (USA) (En,Ja,Fr,De,Es,It) (Di
 3b925abb14df4508539fffe7947d48073915d563 *Nocturne (USA) (En,Ja,Fr,De,Es,It) (Disc 2).bin
 fb9b2027be9b571a5bb72937526e7f5311019495 *Nocturne (USA) (En,Ja,Fr,De,Es,It) (Disc 2).cue
 ```
+
+The USA release's `nocturne.exe` is already version 1.00.52 (the latest) so no official patches are required.
+
+## Organization
+
+This project should be roughly organized as below, but can be adjusted as you see fit.
+
+- `bottle/`: directory for installing a Bottle for testing (ignored by `.gitignore` to prevent distributing copyrighted materials)
+- `docs/`: documentation on both the project's source code and tools as well as the game's behavior needed to achieve the fix
+- `images/`: disc images in bin/cue format (again, ignored by `.gitignore` to prevent distributing copyrighted materials)
+- `src/`: source code for the actual patch
+- `tools/`: tools to help with development
 
 ## Environment
 
