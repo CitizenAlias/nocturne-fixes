@@ -58,6 +58,37 @@ reminder: turn 3D Hardware on in Graphic Options, then pick a resolution.
 Also pick a mode no taller than your display: if the game can't set the
 chosen mode, it falls back to 640x480. The game is 4:3 only.
 
+Under Wine:
+
+* **320x240 and 512x384 don't work.** Wine offers no display modes smaller
+  than 640x480, so the game falls back to 640x480 (the INI keeps the chosen
+  value).
+* **Gamescope can hide the higher modes.** Run inside gamescope, the game may
+  see only modes that fit gamescope's output, and resolutions above that fall
+  back to 640x480. Turn gamescope off in the bottle, or give it an output at
+  least as large as the mode you want.
+
+## Frame rate
+
+Under D7VK (DXVK) the game runs at 60 FPS in-game even on high refresh rate
+monitors. The game has no frame limiter of its own: it waits for vsync, but
+it sets its fullscreen mode without asking for a refresh rate, so the mode
+comes up at 60 Hz, and DXVK's built-in limiter then holds the game to that
+rate. Its log shows `Detected frame rate (~73) higher than selected refresh
+rate of ~60 Hz. Engaging frame rate limiter.` The menus run through Wine's
+own renderer instead, so they aren't capped (MangoHud can show thousands of
+FPS there).
+
+To turn the limiter off, add this environment variable to the bottle
+(vsync stays on, so the game runs at your monitor's refresh rate):
+
+```
+DXVK_CONFIG=d3d9.maxFrameRate=-1
+```
+
+To pick a cap yourself, use a positive value instead, such as
+`d3d9.maxFrameRate=144`. Gamescope is not needed for a frame cap.
+
 ## What it does
 
 * **Menus.** The game's timer adds up `QueryPerformanceCounter` deltas and
