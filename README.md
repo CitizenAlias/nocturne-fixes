@@ -1,5 +1,10 @@
 # Nocturne fixes
 
+> **Note:** This patch was developed with the help of an AI coding assistant
+> (Claude Code by Anthropic), including the reverse engineering, the patch
+> code and these docs. It has been tested by playing the game to completion
+> under Wine.
+
 A small binary patch for [Nocturne](https://www.mobygames.com/game/990/nocturne/)
 (1999, Terminal Reality) that fixes problems the game has on modern systems:
 
@@ -20,7 +25,13 @@ anything else.
 
 ## Usage
 
-Requires Python 3 (standard library only).
+1. Install [Python 3](https://www.python.org/downloads/) if you don't have
+   it (most Linux distributions already do). Nothing else is needed.
+2. Download this repository: the source zip from the
+   [Releases](https://github.com/CitizenAlias/nocturne-fixes/releases) page
+   (extract it), or `git clone https://github.com/CitizenAlias/nocturne-fixes.git`.
+3. Open a terminal in the extracted folder and run the patcher with the
+   game's install folder (the one containing `nocturne.exe`):
 
 ```
 python3 src/patch_nocturne.py "/path/to/Terminal Reality/Nocturne"
@@ -31,6 +42,15 @@ For a default Bottles (flatpak) bottle named `Nocturne`:
 ```
 python3 src/patch_nocturne.py \
   "$HOME/.var/app/com.usebottles.bottles/data/bottles/bottles/Nocturne/drive_c/Program Files/Terminal Reality/Nocturne"
+```
+
+On Windows, use `py` instead of `python3`. If the game is under
+`Program Files`, open the command prompt as administrator first. The default
+install folder on 64-bit Windows is likely
+`C:\Program Files (x86)\Terminal Reality\Nocturne`:
+
+```
+py src\patch_nocturne.py "C:\Program Files (x86)\Terminal Reality\Nocturne"
 ```
 
 The original is saved as `nocturne.exe.bak` next to the game. An exe patched
@@ -64,6 +84,13 @@ Details, addresses and measurements: [docs/ANALYSIS.md](docs/ANALYSIS.md).
 * `docs/ANALYSIS.md` – root causes, addresses, measurements
 * `docs/NOTES.md` – other findings from testing that are settings, not bugs
 * `docs/DEVELOPMENT.md` – how the test bottle and tools are set up
+* `docs/OBJECTIVE.md` – the original description of the menu problem
 * `tools/` – development and measurement helpers
 
 No game files are included. `bottle/` and `images/` are git-ignored.
+
+## License
+
+Public domain, under the [Unlicense](LICENSE). This covers the code and docs
+in this repository only; Nocturne itself is not included and remains the
+property of its owners.
