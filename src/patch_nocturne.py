@@ -18,28 +18,23 @@ What it changes (see docs/ANALYSIS.md for details):
    swap checks compare GlobalMemoryStatus values as signed integers, so
    anything of 2 GB or more (Wine reports 0xFFFFFFFF on large machines) reads
    as negative and fails. The two jumps are made unsigned.
-3. Stuck at 640x480. On first run the game turns 3D hardware off, and the
-   software renderer is capped at 640x480. The first-run block now turns 3D
-   hardware on and loads the 3D renderer, as the Graphic Options toggle does
-   (src/first_run_3d.S). Existing installs keep their saved setting; turn on
-   "3D Hardware" in Graphic Options (the patcher points this out).
 
 Only the Python standard library is required.
 """
 import argparse
 import hashlib
 import os
-import re
 import shutil
 import sys
 
 ORIGINAL_SHA1 = "c07307239723bd6db62acecde9d92f0597190d89"
 ORIGINAL_SIZE = 1948160
-PATCHED_SHA1 = "f7138b03ab4c1f7382c2138cd7d73b3b54a3dfbf"
+PATCHED_SHA1 = "92a130cc3fbd206fc4ef17e13e92addc4b20c04b"
 # Executables produced by earlier versions of this patcher. They are upgraded
 # by re-patching the original from nocturne.exe.bak.
 OLDER_PATCHED_SHA1 = {
     "76ec98ca43baa98bc4db42504d1c761f9cc6d419": "timer fix only (first release)",
+    "f7138b03ab4c1f7382c2138cd7d73b3b54a3dfbf": "earlier version with a first-run 3D hardware change",
 }
 
 # --- 1. Timer routine -------------------------------------------------------
@@ -62,20 +57,12 @@ TIMER_CODE = bytes.fromhex(
     "83c40cc3"
 )
 
-# --- 3. First-run 3D hardware (src/first_run_3d.S) ---------------------------
-# Part 1 replaces 20 bytes of main's first-run block; part 2 is a helper placed
-# in the unused tail of the timer slot (VA 0x00558AB4).
-FIRST_RUN_PART1 = bytes.fromhex("c74004e0010000c7400820000000e80dfd080090")
-FIRST_RUN_PART2_OFFSET = 0x84
-FIRST_RUN_PART2 = bytes.fromhex("606a018f05609ddc02e8ee97fdff6a00e8b78cfdff5961c3")
-
-# The whole 176-byte slot: timer routine, NOP padding, first-run helper, NOPs.
-CODE = (TIMER_CODE.ljust(FIRST_RUN_PART2_OFFSET, b"\x90")
-        + FIRST_RUN_PART2).ljust(CODE_LEN, b"\x90")
+# The 176-byte slot: the new routine, padded with NOPs.
+CODE = TIMER_CODE.ljust(CODE_LEN, b"\x90")
 
 # Base relocations: the 0x158000 block (file 0x1D5294, 174 entries) holds 16
 # HIGHLOW entries (slots 67-82) that pointed into the old routine. They are
-# replaced by entries for the 8 absolute operands in the new slot; the block
+# replaced by entries for the 7 absolute operands in the new routine; the block
 # is compacted and the freed slots become IMAGE_REL_BASED_ABSOLUTE (no-op)
 # padding at its end. The block size is unchanged.
 RELOC_BLOCK_VA = 0x558000
@@ -90,7 +77,6 @@ NEW_RELOC_VAS = [
     0x558A87,  # fmul [65536.0]
     0x558A8D,  # fmul [18.0]
     0x558AA4,  # call [timeGetTime]
-    0x558AB9,  # first-run helper: pop [0x02DC9D60]
 ]
 
 # --- In-place byte patches ----------------------------------------------------
@@ -102,14 +88,6 @@ BYTE_PATCHES = [
     # 2. main: cmp dword [0x02DE20AC AvailPageFile], 200MB ; jge -> jae
     ("swap check: signed jge -> unsigned jae",
      0x4C8A1B, 0xC7E1B, bytes.fromhex("0f8d"), bytes.fromhex("0f83")),
-    # 3. main, first-run block: useDirect3D=0 -> call the first-run helper
-    ("first run: turn 3D hardware on",
-     0x4C8D94, 0xC8194,
-     bytes.fromhex("c74004e00100008935609ddc02c7400820000000"), FIRST_RUN_PART1),
-    # 3. 0x4C8000 reloc block: the entry for 0x4C8D9D (the removed
-    #    useDirect3D operand) becomes IMAGE_REL_BASED_ABSOLUTE (no-op)
-    ("first run: drop relocation for 0x4C8D9D",
-     None, 0x1CD7F0, bytes.fromhex("9d3d"), bytes.fromhex("0000")),
 ]
 
 
@@ -170,28 +148,12 @@ def read_backup(bak):
     return data if sha1(data) == ORIGINAL_SHA1 else False
 
 
-def ini_hint(path):
-    """Point out the saved 3D Hardware setting if it pins the game to 640x480."""
-    ini = os.path.join(os.path.dirname(os.path.abspath(path)), "SYSTEM", "nocturne.ini")
-    try:
-        text = open(ini, encoding="latin-1").read()
-    except OSError:
-        return
-    vals = dict(re.findall(r"(?im)^\s*(useDirect3D|firstTimeFlag)\s*=\s*(-?\d+)", text))
-    if vals.get("useDirect3D") == "0" and vals.get("firstTimeFlag") != "1":
-        print("\nNote: 3D hardware is turned off in SYSTEM\\nocturne.ini. The software\n"
-              "renderer only supports up to 640x480, so higher resolutions will not\n"
-              "stick. In the game, open Options > Graphic Options, set\n"
-              "\"3D Hardware : On\", then pick a resolution.")
-
-
 def apply(path):
     data = open(path, "rb").read()
     st = state(data)
     bak = path + ".bak"
     if st == "patched":
         print(f"{path} is already patched; nothing to do.")
-        ini_hint(path)
         return
     if st == "older patch":
         source = read_backup(bak)
@@ -219,7 +181,6 @@ def apply(path):
     shutil.copymode(path, tmp)
     os.replace(tmp, path)
     print(f"Patched {path} (sha1 {sha1(new)})")
-    ini_hint(path)
 
 
 def revert(path):

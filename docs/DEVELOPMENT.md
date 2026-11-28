@@ -76,7 +76,7 @@ The installer asks for disc 2 partway through. Afterwards
 | `tools/rebind.py` | time one key rebind in Customize Keys |
 | `tools/restest.sh` | set a resolution in `nocturne.ini`, start Volume 1 and print the display modes D7VK was asked for and the back buffer size |
 | `tools/menures.sh` | pick a resolution in Graphic Options like a player (N presses of Resolution), start Volume 1 and report the saved INI and the modes set |
-| `tools/verify_patch.py` | check the patcher's embedded bytes against `src/*.S`, its relocations, and (given the original exe) the original bytes and final SHA1 |
+| `tools/verify_patch.py` | check the patcher's embedded bytes against `src/timer_fix.S`, its relocations, and (given the original exe) the original bytes and final SHA1 |
 | `tools/ghidra/import.sh` | one-time Ghidra import + auto-analysis into `bottle/ghidra` |
 | `tools/ghidra/run.sh` | headless queries: `dec:<addr>`, `callers:<addr>`, `syms:<regex>` |
 
@@ -86,19 +86,15 @@ as `[JIT] tid N` at their virtual address.
 
 ## Building the patch
 
-The patch code is in `src/timer_fix.S` (timer routine) and
-`src/first_run_3d.S` (sections `.part1` and `.part2`). After editing either,
-reassemble and update the hex in `src/patch_nocturne.py` (`TIMER_CODE`,
-`FIRST_RUN_PART1`, `FIRST_RUN_PART2`, and `NEW_RELOC_VAS` if absolute operands
-move), then run `tools/verify_patch.py` with the original exe. It checks the
+The patch code is in `src/timer_fix.S` (timer routine). After editing it,
+reassemble and update the hex in `src/patch_nocturne.py` (`TIMER_CODE`, and
+`NEW_RELOC_VAS` if absolute operands move), then run `tools/verify_patch.py` with the original exe. It checks the
 embedded bytes against the sources, the relocations, the original bytes of
 every byte patch, and prints the patched SHA1 to put in `PATCHED_SHA1`:
 
 ```
 i686-w64-mingw32-as --32 -o /tmp/t.o src/timer_fix.S
 i686-w64-mingw32-objcopy -O binary -j .text /tmp/t.o /tmp/t.bin && xxd -p /tmp/t.bin
-i686-w64-mingw32-as --32 -o /tmp/f.o src/first_run_3d.S
-i686-w64-mingw32-objcopy -O binary -j .part2 /tmp/f.o /tmp/f.bin && xxd -p /tmp/f.bin
 tools/verify_patch.py bottle/extract/Program_Executable_Files/nocturne.exe
 ```
 

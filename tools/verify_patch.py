@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Developer check: the bytes embedded in src/patch_nocturne.py must equal
-what src/timer_fix.S and src/first_run_3d.S assemble to, every relocation the
-patcher writes must land on a 32-bit absolute operand (value inside the image
-range), and the first-run block must call the helper.
+what src/timer_fix.S assembles to, and every relocation the patcher writes
+must land on a 32-bit absolute operand (value inside the image range).
 Requires i686-w64-mingw32-as / objcopy. With a path to the original
 nocturne.exe, also checks the original bytes and the final SHA1."""
 import os, subprocess, sys, tempfile
@@ -21,12 +20,8 @@ def assemble(src, section=".text"):
 
 ok = True
 asm = assemble("src/timer_fix.S").rstrip(b"\x90")  # drop section alignment NOPs
-if P.TIMER_CODE != asm or len(asm) > P.FIRST_RUN_PART2_OFFSET:
+if P.TIMER_CODE != asm:
     print("MISMATCH: embedded TIMER_CODE differs from assembled src/timer_fix.S"); ok = False
-if assemble("src/first_run_3d.S", ".part1") != P.FIRST_RUN_PART1:
-    print("MISMATCH: first-run part 1 differs from src/first_run_3d.S"); ok = False
-if assemble("src/first_run_3d.S", ".part2") != P.FIRST_RUN_PART2:
-    print("MISMATCH: first-run part 2 differs from src/first_run_3d.S"); ok = False
 if len(P.CODE) != P.CODE_LEN:
     print("MISMATCH: code slot is not 176 bytes"); ok = False
 for va in P.NEW_RELOC_VAS:
@@ -35,12 +30,6 @@ for va in P.NEW_RELOC_VAS:
     inside = 0x400000 <= val < 0x400000 + 0x2A00000
     print(f"reloc {va:#x} -> operand {val:#010x} {'ok' if inside else 'NOT AN IMAGE ADDRESS'}")
     ok &= inside
-# Part 1 must no longer contain the useDirect3D operand whose relocation the
-# patcher drops, and its call must reach the helper.
-p1 = P.FIRST_RUN_PART1
-call_target = 0x4C8D94 + p1.index(b"\xe8") + 5 + int.from_bytes(p1[p1.index(b"\xe8") + 1:][:4], "little", signed=True)
-good = (0x02DC9D60).to_bytes(4, "little") not in p1 and call_target == P.CODE_VA + P.FIRST_RUN_PART2_OFFSET
-print(f"first-run part 1 calls {call_target:#x} {'ok' if good else 'WRONG'}"); ok &= good
 for desc, va, off, old, new in P.BYTE_PATCHES:
     if len(old) != len(new):
         print(f"length mismatch: {desc}"); ok = False

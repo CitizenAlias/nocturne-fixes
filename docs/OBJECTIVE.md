@@ -18,8 +18,9 @@ I have not played far into the game (just about 5 minutes into Volume 1), but op
 
 **Update (2026-11-11):** scope widened to general fixes for the game on modern
 systems. Besides the menus, the patch now also fixes the bogus "0.0MB of
-system RAM" warning and the resolution being stuck at 640x480 (see
-`docs/ANALYSIS.md`). The original scope notes follow.
+system RAM" warning (see `docs/ANALYSIS.md`). Resolution and frame rate
+findings, which turned out to be settings rather than bugs, are in
+`docs/NOTES.md`. The original scope notes follow.
 The final deliverable should be a binary patch applied to the original `nocturne.exe`. The script/program should make a backup of the original executable called `nocturne.exe.bak` so the user can revert if they want.
 
 This project's scope is limited to address JUST the "slow and unresponsive menus" as everything with the games seems to be running OK otherwise within [Bottles](https://usebottles.com/) (Bottle configuration below).
