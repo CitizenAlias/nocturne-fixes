@@ -44,7 +44,8 @@ python3 src/patch_nocturne.py \
   "$HOME/.var/app/com.usebottles.bottles/data/bottles/bottles/Nocturne/drive_c/Program Files/Terminal Reality/Nocturne"
 ```
 
-On Windows, use `py` instead of `python3`. If the game is under
+On Windows (these steps are untested; the patch has only been run under
+Wine), use `py` instead of `python3`. If the game is under
 `Program Files`, open the command prompt as administrator first. The default
 install folder on 64-bit Windows is likely
 `C:\Program Files (x86)\Terminal Reality\Nocturne`:
